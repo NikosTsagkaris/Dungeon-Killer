@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://1cfeikkvtrr5"]
+[gd_scene format=3 uid="uid://bnuniekw8vgdm"]
 
 [node name="PlayButton" type="Button"]
 custom_minimum_size = Vector2(300, 100)
