@@ -14,6 +14,11 @@ config/name="Dungeon Killer"
 run/main_scene="res://title_screen.tscn"
 config/features=PackedStringArray("4.4", "C#", "Forward Plus")
 
+[display]
+
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
 [dotnet]
 
 project/assembly_name="Dungeon Killer"

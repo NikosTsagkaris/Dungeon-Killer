@@ -24,6 +24,9 @@ public partial class SkeletonSpawner : Node2D
 	private int _totalSpawned;
 	private int _dropSkeletonIndex;
 	private int _kills;
+	private int _wave = 1;
+	private bool _hasUnopenedChest = false;
+	private HudController _hud;
 
 	public override void _Ready()
 	{
@@ -39,11 +42,15 @@ public partial class SkeletonSpawner : Node2D
 
 		_totalToSpawn = _doors.Count * SkeletonsPerDoor;
 		_dropSkeletonIndex = _totalToSpawn > 0 ? GD.RandRange(0, _totalToSpawn - 1) : -1;
+		_hud = GetTree().Root.FindChild("UI", true, false) as HudController;
 		_killsLabel = GetTree().Root.FindChild("KillsLabel", true, false) as Label;
 		_winPanel = GetTree().Root.FindChild("WinPanel", true, false) as Control;
 		_weaponCard = GetTree().Root.FindChild("WeaponCard", true, false) as Control;
 		_weaponIcon = GetTree().Root.FindChild("WeaponIcon", true, false) as TextureRect;
 		_weaponNameLabel = GetTree().Root.FindChild("WeaponNameLabel", true, false) as Label;
+
+		if (GetTree().Root.FindChild("NextWaveButton", true, false) is Button nextWave)
+			nextWave.Pressed += StartNextWave;
 
 		if (GetTree().Root.FindChild("PlayAgainButton", true, false) is Button playAgain)
 			playAgain.Pressed += () => GetTree().ReloadCurrentScene();
@@ -102,23 +109,40 @@ public partial class SkeletonSpawner : Node2D
 	{
 		if (dropsWeapon)
 		{
-			WeaponDrop drop = WeaponDrop.CreateRandom(deathPosition);
-			_droppedWeaponTexture = drop.WeaponTexture;
-			_droppedWeaponName = drop.WeaponName;
-			GetParent().CallDeferred(Node.MethodName.AddChild, drop);
+			_hasUnopenedChest = true;
+			var chest = new ChestDrop
+			{
+				GlobalPosition = deathPosition
+			};
+			chest.ChestOpened += OnChestOpened;
+			GetParent().CallDeferred(Node.MethodName.AddChild, chest);
 		}
 
 		_kills++;
 		UpdateKillsUI();
 
+		if (_kills >= _totalToSpawn && !_hasUnopenedChest)
+		{
+			TriggerVictory();
+		}
+	}
+
+	private void OnChestOpened()
+	{
+		_hasUnopenedChest = false;
 		if (_kills >= _totalToSpawn)
 		{
-			SoundEffects.PlayWin(this);
-			Input.MouseMode = Input.MouseModeEnum.Visible;
-			ShowWeaponCard();
-			if (_winPanel != null)
-				_winPanel.Visible = true;
+			TriggerVictory();
 		}
+	}
+
+	private void TriggerVictory()
+	{
+		SoundEffects.PlayWin(this);
+		Input.MouseMode = Input.MouseModeEnum.Visible;
+		ShowWeaponCard();
+		if (_winPanel != null)
+			_winPanel.Visible = true;
 	}
 
 	private void ShowWeaponCard()
@@ -138,6 +162,28 @@ public partial class SkeletonSpawner : Node2D
 	private void UpdateKillsUI()
 	{
 		if (_killsLabel != null)
-			_killsLabel.Text = $"Skeletons: {_kills} / {_totalToSpawn}";
+			_killsLabel.Text = $"Wave {_wave} | Skeletons: {_kills} / {_totalToSpawn}";
+	}
+
+	private void StartNextWave()
+	{
+		_wave++;
+		SkeletonsPerDoor++;
+		for (int i = 0; i < _spawnedPerDoor.Count; i++)
+			_spawnedPerDoor[i] = 0;
+
+		_totalToSpawn = _doors.Count * SkeletonsPerDoor;
+		_totalSpawned = 0;
+		_kills = 0;
+		_hasUnopenedChest = false;
+		_dropSkeletonIndex = _totalToSpawn > 0 ? GD.RandRange(0, _totalToSpawn - 1) : -1;
+
+		if (_winPanel != null)
+			_winPanel.Visible = false;
+
+		_hud?.AddPotion(1);
+		_hud?.RestoreGameplayCursor();
+		UpdateKillsUI();
+		_timer.Start();
 	}
 }

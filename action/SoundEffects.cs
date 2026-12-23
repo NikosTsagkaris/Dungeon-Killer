@@ -8,12 +8,14 @@ public static class SoundEffects
 	private static AudioStreamWav _hurtSound;
 	private static AudioStreamWav _winSound;
 	private static AudioStreamWav _pickupSound;
+	private static AudioStreamWav _shootSound;
 
 	public static void PlaySwing(Node owner) => Play(owner, _swingSound ??= CreateTone(320f, 140f, 0.08f, 0.25f, noiseMix: 0.35f));
 	public static void PlayHit(Node owner) => Play(owner, _hitSound ??= CreateTone(210f, 90f, 0.11f, 0.4f, noiseMix: 0.45f));
 	public static void PlayHurt(Node owner) => Play(owner, _hurtSound ??= CreateTone(160f, 70f, 0.18f, 0.45f, noiseMix: 0.2f));
 	public static void PlayWin(Node owner) => Play(owner, _winSound ??= CreateArpeggio(new[] { 523.25f, 659.25f, 783.99f, 1046.5f }, 0.09f, 0.35f));
 	public static void PlayPickup(Node owner) => Play(owner, _pickupSound ??= CreateArpeggio(new[] { 587.33f, 880.0f }, 0.07f, 0.35f));
+	public static void PlayShoot(Node owner) => Play(owner, _shootSound ??= CreateTone(520f, 220f, 0.09f, 0.3f, noiseMix: 0.25f));
 
 	private static void Play(Node owner, AudioStreamWav stream)
 	{

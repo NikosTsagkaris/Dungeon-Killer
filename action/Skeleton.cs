@@ -24,6 +24,7 @@ public partial class Skeleton : CharacterBody2D
 	private Sprite2D _sprite;
 	private double _wobbleTime = 0.0;
 	private bool _isDying = false;
+	private float _speedMultiplier = 1.0f;
 
 	private Vector2 _knockbackVelocity = Vector2.Zero;
 	private float _knockupOffset = 0.0f;
@@ -53,7 +54,7 @@ public partial class Skeleton : CharacterBody2D
 		else
 		{
 			_knockbackVelocity = Vector2.Zero;
-			Velocity = direction * Speed;
+			Velocity = direction * (Speed * _speedMultiplier);
 		}
 
 		MoveAndSlide();
@@ -74,37 +75,73 @@ public partial class Skeleton : CharacterBody2D
 		_sprite.Position = new Vector2(0, -(walkBounce + _knockupOffset));
 	}
 
-	public async void TakeHit()
+	public async void TakeHit(int damage = 1, MagicalPower power = MagicalPower.None, Player attacker = null)
 	{
 		if (_isDying)
 			return;
 
-		_currentHits--;
+		_currentHits -= Mathf.Max(1, damage);
 		if (_currentHits <= 0)
 			_isDying = true;
 
 		SoundEffects.PlayHit(this);
+
+		// Vampiric heals attacker on hit
+		if (power == MagicalPower.Vampiric && attacker != null && IsInstanceValid(attacker))
+		{
+			attacker.Heal(4);
+		}
 
 		// Εφαρμόζει το Knockup (ανασήκωμα) και το Knockback (σπρώξιμο μακριά από τον Player)
 		_knockupOffset = KnockupHeight;
 		if (_player != null && IsInstanceValid(_player))
 		{
 			Vector2 pushDir = (GlobalPosition - _player.GlobalPosition).Normalized();
-			_knockbackVelocity = pushDir * KnockbackStrength;
+			float kb = power == MagicalPower.Crushing ? KnockbackStrength * 1.9f : KnockbackStrength;
+			_knockbackVelocity = pushDir * kb;
 		}
 
-		_sprite.Modulate = new Color(1.0f, 0.3f, 0.3f);
+		_sprite.Modulate = power == MagicalPower.Frost
+			? new Color(0.45f, 0.8f, 1.0f)
+			: new Color(1.0f, 0.3f, 0.3f);
+
+		if (power == MagicalPower.Frost)
+			ApplyFrostSlow();
+
+		if (power == MagicalPower.Flame && !_isDying)
+			ApplyFlameBurn();
+
 		await ToSignal(GetTree().CreateTimer(0.1), SceneTreeTimer.SignalName.Timeout);
 
 		if (!IsInstanceValid(this))
 			return;
 
-		_sprite.Modulate = Colors.White;
+		_sprite.Modulate = _speedMultiplier < 1.0f ? new Color(0.65f, 0.85f, 1.0f) : Colors.White;
 
 		if (_currentHits <= 0)
 		{
 			EmitSignal(SignalName.Died, GlobalPosition, DropsWeapon);
 			QueueFree();
 		}
+	}
+
+	private async void ApplyFrostSlow()
+	{
+		_speedMultiplier = 0.5f;
+		await ToSignal(GetTree().CreateTimer(2.0), SceneTreeTimer.SignalName.Timeout);
+		if (IsInstanceValid(this))
+		{
+			_speedMultiplier = 1.0f;
+			_sprite.Modulate = Colors.White;
+		}
+	}
+
+	private async void ApplyFlameBurn()
+	{
+		await ToSignal(GetTree().CreateTimer(0.6), SceneTreeTimer.SignalName.Timeout);
+		if (!IsInstanceValid(this) || _isDying)
+			return;
+
+		TakeHit(1, MagicalPower.None, null);
 	}
 }

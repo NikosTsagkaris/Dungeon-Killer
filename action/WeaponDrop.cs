@@ -74,7 +74,7 @@ public partial class WeaponDrop : Area2D
 	{
 		if (body is Player player && _weaponTexture != null)
 		{
-			player.EquipWeapon(_weaponName, _weaponTexture);
+			player.CollectWeapon(_weaponName, _weaponTexture);
 			SoundEffects.PlayPickup(this);
 			QueueFree();
 		}

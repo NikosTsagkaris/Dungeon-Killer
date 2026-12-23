@@ -57,6 +57,10 @@ max_value = 1.0
 step = 0.05
 value = 1.0
 
+[node name="FullscreenToggle" type="CheckButton" parent="CenterContainer/VBoxContainer"]
+layout_mode = 2
+text = "Fullscreen"
+
 [node name="BackButton" type="Button" parent="CenterContainer/VBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 4

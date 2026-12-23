@@ -1,10 +1,12 @@
-[gd_scene load_steps=15 format=3 uid="uid://cd83hpihq2w6g"]
+[gd_scene load_steps=23 format=3 uid="uid://cd83hpihq2w6g"]
 
 [ext_resource type="Texture2D" uid="uid://baect3lcbq3ok" path="res://action/map.jpg" id="1_lnj03"]
 [ext_resource type="PackedScene" uid="uid://ekqcpe15qoms" path="res://action/Player.tscn" id="2_j4bb5"]
 [ext_resource type="Script" uid="uid://brx2rkxwynlhu" path="res://action/SkeletonSpawner.cs" id="3_j4bb5"]
 [ext_resource type="PackedScene" uid="uid://yr8k6tit7wcg" path="res://action/Skeleton.tscn" id="4_t2lmc"]
 [ext_resource type="Theme" uid="uid://narbghuildj4" path="res://user_interface/themes_title/menu_theme.tres" id="5_theme"]
+[ext_resource type="Script" uid="uid://canljmys2711h" path="res://action/HudController.cs" id="6_hud"]
+[ext_resource type="Texture2D" uid="uid://c2201dvvdps8w" path="res://action/sprite.png" id="7_hero"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_nxogm"]
 
@@ -29,21 +31,89 @@ size = Vector2(70, 197)
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j4bb5"]
 bg_color = Color(0.691695, 0.204806, 0.307557, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
-content_margin_left = 16.0
-content_margin_top = 12.0
-content_margin_right = 16.0
-content_margin_bottom = 12.0
-bg_color = Color(0.12, 0.11, 0.16, 0.95)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_disabled"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.08, 0.07, 0.07, 0.92)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.85, 0.68, 0.28, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+border_color = Color(0.26, 0.24, 0.22, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.25, 0.19, 0.14, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.82, 0.65, 0.3, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.16, 0.13, 0.11, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.52, 0.41, 0.24, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.08, 0.07, 0.06, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.72, 0.56, 0.24, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hudpanel"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.11, 0.09, 0.08, 0.96)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.48, 0.39, 0.26, 1)
+
+[sub_resource type="Theme" id="Theme_dungeon_hud"]
+default_font_size = 16
+Button/colors/font_color = Color(0.92, 0.85, 0.72, 1)
+Button/colors/font_disabled_color = Color(0.42, 0.38, 0.34, 1)
+Button/colors/font_hover_color = Color(1, 0.93, 0.75, 1)
+Button/styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
+Button/styles/hover = SubResource("StyleBoxFlat_btn_hover")
+Button/styles/normal = SubResource("StyleBoxFlat_btn_normal")
+Button/styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+Label/colors/font_color = Color(0.9, 0.84, 0.72, 1)
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_hudpanel")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.09, 0.07, 0.06, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.72, 0.56, 0.24, 1)
 
 [node name="Scene" type="Node2D"]
 
@@ -113,6 +183,8 @@ position = Vector2(177, -426)
 shape = SubResource("RectangleShape2D_ni31j")
 
 [node name="UI" type="CanvasLayer" parent="."]
+process_mode = 3
+script = ExtResource("6_hud")
 
 [node name="HealthBar" type="ProgressBar" parent="UI"]
 anchors_preset = 10
@@ -128,9 +200,10 @@ value = 100.0
 [node name="KillsLabel" type="Label" parent="UI"]
 offset_left = 24.0
 offset_top = 16.0
-offset_right = 240.0
-offset_bottom = 48.0
-theme_override_font_sizes/font_size = 20
+offset_right = 280.0
+offset_bottom = 52.0
+theme = SubResource("Theme_dungeon_hud")
+theme_override_font_sizes/font_size = 24
 text = "Skeletons: 0 / 9"
 
 [node name="WinPanel" type="PanelContainer" parent="UI"]
@@ -191,6 +264,11 @@ theme_override_font_sizes/font_size = 20
 text = "Weapon"
 horizontal_alignment = 1
 
+[node name="NextWaveButton" type="Button" parent="UI/WinPanel/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Next Wave"
+
 [node name="PlayAgainButton" type="Button" parent="UI/WinPanel/VBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 4
@@ -200,6 +278,248 @@ text = "Play Again"
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Main Menu"
+
+[node name="BottomBar" type="PanelContainer" parent="UI"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -82.0
+offset_right = 200.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+theme = SubResource("Theme_dungeon_hud")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UI/BottomBar"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="SlotQ" type="Button" parent="UI/BottomBar/HBoxContainer"]
+custom_minimum_size = Vector2(82, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+disabled = true
+text = "[Q]
+Locked"
+
+[node name="SlotR" type="Button" parent="UI/BottomBar/HBoxContainer"]
+custom_minimum_size = Vector2(82, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+disabled = true
+text = "[R]
+Locked"
+
+[node name="SlotI" type="Button" parent="UI/BottomBar/HBoxContainer"]
+custom_minimum_size = Vector2(82, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "[I]
+Bag"
+
+[node name="SlotC" type="Button" parent="UI/BottomBar/HBoxContainer"]
+custom_minimum_size = Vector2(82, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "[C]
+Hero"
+
+[node name="InventoryPanel" type="PanelContainer" parent="UI"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -170.0
+offset_right = 240.0
+offset_bottom = 170.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_dungeon_hud")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/InventoryPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="UI/InventoryPanel/VBoxContainer"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="UI/InventoryPanel/VBoxContainer/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.78, 0.4, 1)
+theme_override_font_sizes/font_size = 26
+text = "Dungeon Bag"
+
+[node name="CloseInventoryButton" type="Button" parent="UI/InventoryPanel/VBoxContainer/Header"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+text = "X"
+
+[node name="EmptyLabel" type="Label" parent="UI/InventoryPanel/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 6
+text = "The bag is empty.
+Claim loot from fallen foes!"
+horizontal_alignment = 1
+
+[node name="ItemsGrid" type="GridContainer" parent="UI/InventoryPanel/VBoxContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 4
+
+[node name="CharacterPanel" type="PanelContainer" parent="UI"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -270.0
+offset_top = -185.0
+offset_right = 270.0
+offset_bottom = 185.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_dungeon_hud")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/CharacterPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="UI/CharacterPanel/VBoxContainer"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="UI/CharacterPanel/VBoxContainer/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.78, 0.4, 1)
+theme_override_font_sizes/font_size = 26
+text = "Hero Sheet"
+
+[node name="CloseCharacterButton" type="Button" parent="UI/CharacterPanel/VBoxContainer/Header"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+text = "X"
+
+[node name="ContentHBox" type="HBoxContainer" parent="UI/CharacterPanel/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="HeroBox" type="PanelContainer" parent="UI/CharacterPanel/VBoxContainer/ContentHBox"]
+custom_minimum_size = Vector2(180, 220)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="HeroCenter" type="Control" parent="UI/CharacterPanel/VBoxContainer/ContentHBox/HeroBox"]
+layout_mode = 2
+
+[node name="HeroPreview" type="TextureRect" parent="UI/CharacterPanel/VBoxContainer/ContentHBox/HeroBox/HeroCenter"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -70.0
+offset_top = -65.0
+offset_right = 70.0
+offset_bottom = 65.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("7_hero")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HeroWeaponPreview" type="TextureRect" parent="UI/CharacterPanel/VBoxContainer/ContentHBox/HeroBox/HeroCenter"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 18.0
+offset_top = -22.0
+offset_right = 66.0
+offset_bottom = 26.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EquipBox" type="VBoxContainer" parent="UI/CharacterPanel/VBoxContainer/ContentHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="EquippedLabel" type="Label" parent="UI/CharacterPanel/VBoxContainer/ContentHBox/EquipBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Weapon: None"
+
+[node name="UnequipButton" type="Button" parent="UI/CharacterPanel/VBoxContainer/ContentHBox/EquipBox"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Unequip"
+
+[node name="WeaponsTitle" type="Label" parent="UI/CharacterPanel/VBoxContainer/ContentHBox/EquipBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.8, 0.85, 1)
+theme_override_font_sizes/font_size = 14
+text = "Weapons in Bag:"
+
+[node name="NoWeaponsLabel" type="Label" parent="UI/CharacterPanel/VBoxContainer/ContentHBox/EquipBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_font_sizes/font_size = 13
+text = "No weapons collected yet."
+
+[node name="AvailableWeaponsList" type="VBoxContainer" parent="UI/CharacterPanel/VBoxContainer/ContentHBox/EquipBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ChestPanel" type="PanelContainer" parent="UI"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -170.0
+offset_right = 300.0
+offset_bottom = 170.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_dungeon_hud")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/ChestPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Title" type="Label" parent="UI/ChestPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.35, 1)
+theme_override_font_sizes/font_size = 28
+text = "Dungeon Chest — Choose One"
+horizontal_alignment = 1
+
+[node name="CardsHBox" type="HBoxContainer" parent="UI/ChestPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
 
 [node name="SkeletonSpawner" type="Node2D" parent="."]
 script = ExtResource("3_j4bb5")
