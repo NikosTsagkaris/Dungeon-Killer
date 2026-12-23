@@ -3,7 +3,9 @@ using Godot;
 public partial class Skeleton : CharacterBody2D
 {
 	[Signal]
-	public delegate void DiedEventHandler();
+	public delegate void DiedEventHandler(Vector2 deathPosition, bool dropsWeapon);
+
+	public bool DropsWeapon { get; set; } = false;
 
 	[Export]
 	public float Speed = 30.0f;
@@ -101,7 +103,7 @@ public partial class Skeleton : CharacterBody2D
 
 		if (_currentHits <= 0)
 		{
-			EmitSignal(SignalName.Died);
+			EmitSignal(SignalName.Died, GlobalPosition, DropsWeapon);
 			QueueFree();
 		}
 	}

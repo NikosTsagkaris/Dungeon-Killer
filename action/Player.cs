@@ -15,6 +15,7 @@ public partial class Player : CharacterBody2D
 	private Sprite2D _sprite;
 	private Sprite2D _crosshair;
 	private Node2D _weaponPivot;
+	private Sprite2D _equippedWeaponSprite;
 	private Area2D _attackArea;
 	private Polygon2D _slashVisual;
 	private Area2D _hurtbox;
@@ -69,7 +70,10 @@ public partial class Player : CharacterBody2D
 		if (_crosshair != null)
 			_crosshair.GlobalPosition = mousePos;
 
-		_sprite.FlipH = mousePos.X < GlobalPosition.X;
+		// Στροφή sprite ανάλογα με την κατεύθυνση κίνησης
+		if (direction.X != 0)
+			_sprite.FlipH = direction.X < 0;
+
 		_weaponPivot.Rotation = (mousePos - GlobalPosition).Angle();
 
 		if (_canAttack && Input.IsActionJustPressed("attack"))
@@ -87,7 +91,7 @@ public partial class Player : CharacterBody2D
 			{
 				_sprite.Texture = _walkTexture;
 				_sprite.Scale = WalkScale;
-				_sprite.Position = WalkOffset + new Vector2(0, -2.0f);
+				_sprite.Position = new Vector2(_sprite.FlipH ? -WalkOffset.X : WalkOffset.X, WalkOffset.Y - 2.0f);
 			}
 			else
 			{
@@ -121,6 +125,26 @@ public partial class Player : CharacterBody2D
 	public override void _ExitTree()
 	{
 		Input.MouseMode = Input.MouseModeEnum.Visible;
+	}
+
+	public void EquipWeapon(string weaponName, Texture2D texture)
+	{
+		if (_weaponPivot == null || texture == null)
+			return;
+
+		if (_equippedWeaponSprite == null)
+		{
+			_equippedWeaponSprite = new Sprite2D
+			{
+				Position = new Vector2(22, 0)
+			};
+			_weaponPivot.AddChild(_equippedWeaponSprite);
+		}
+
+		_equippedWeaponSprite.Texture = texture;
+		float maxDim = Mathf.Max(texture.GetWidth(), texture.GetHeight());
+		float scale = 30.0f / Mathf.Max(1.0f, maxDim);
+		_equippedWeaponSprite.Scale = new Vector2(scale, scale);
 	}
 
 	private async void PerformAttack()

@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://cd83hpihq2w6g"]
+[gd_scene load_steps=15 format=3 uid="uid://cd83hpihq2w6g"]
 
 [ext_resource type="Texture2D" uid="uid://baect3lcbq3ok" path="res://action/map.jpg" id="1_lnj03"]
 [ext_resource type="PackedScene" uid="uid://ekqcpe15qoms" path="res://action/Player.tscn" id="2_j4bb5"]
@@ -28,6 +28,22 @@ size = Vector2(70, 197)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j4bb5"]
 bg_color = Color(0.691695, 0.204806, 0.307557, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.12, 0.11, 0.16, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85, 0.68, 0.28, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [node name="Scene" type="Node2D"]
 
@@ -124,23 +140,55 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -160.0
-offset_top = -110.0
-offset_right = 160.0
-offset_bottom = 110.0
+offset_left = -180.0
+offset_top = -185.0
+offset_right = 180.0
+offset_bottom = 185.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("5_theme")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="UI/WinPanel"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 alignment = 1
 
 [node name="WinLabel" type="Label" parent="UI/WinPanel/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "Victory!"
+horizontal_alignment = 1
+
+[node name="WeaponCard" type="PanelContainer" parent="UI/WinPanel/VBoxContainer"]
+visible = false
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="CardVBox" type="VBoxContainer" parent="UI/WinPanel/VBoxContainer/WeaponCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="CardHeader" type="Label" parent="UI/WinPanel/VBoxContainer/WeaponCard/CardVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.78, 0.38, 1)
+theme_override_font_sizes/font_size = 14
+text = "Weapon Unlocked"
+horizontal_alignment = 1
+
+[node name="WeaponIcon" type="TextureRect" parent="UI/WinPanel/VBoxContainer/WeaponCard/CardVBox"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WeaponNameLabel" type="Label" parent="UI/WinPanel/VBoxContainer/WeaponCard/CardVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Weapon"
 horizontal_alignment = 1
 
 [node name="PlayAgainButton" type="Button" parent="UI/WinPanel/VBoxContainer"]

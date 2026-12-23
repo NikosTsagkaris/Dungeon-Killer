@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using System.Globalization;
 
 public partial class SkeletonSpawner : Node2D
 {
@@ -14,7 +15,14 @@ public partial class SkeletonSpawner : Node2D
 	private Timer _timer;
 	private Label _killsLabel;
 	private Control _winPanel;
+	private Control _weaponCard;
+	private TextureRect _weaponIcon;
+	private Label _weaponNameLabel;
+	private Texture2D _droppedWeaponTexture;
+	private string _droppedWeaponName;
 	private int _totalToSpawn;
+	private int _totalSpawned;
+	private int _dropSkeletonIndex;
 	private int _kills;
 
 	public override void _Ready()
@@ -30,8 +38,12 @@ public partial class SkeletonSpawner : Node2D
 		}
 
 		_totalToSpawn = _doors.Count * SkeletonsPerDoor;
+		_dropSkeletonIndex = _totalToSpawn > 0 ? GD.RandRange(0, _totalToSpawn - 1) : -1;
 		_killsLabel = GetTree().Root.FindChild("KillsLabel", true, false) as Label;
 		_winPanel = GetTree().Root.FindChild("WinPanel", true, false) as Control;
+		_weaponCard = GetTree().Root.FindChild("WeaponCard", true, false) as Control;
+		_weaponIcon = GetTree().Root.FindChild("WeaponIcon", true, false) as TextureRect;
+		_weaponNameLabel = GetTree().Root.FindChild("WeaponNameLabel", true, false) as Label;
 
 		if (GetTree().Root.FindChild("PlayAgainButton", true, false) is Button playAgain)
 			playAgain.Pressed += () => GetTree().ReloadCurrentScene();
@@ -77,13 +89,25 @@ public partial class SkeletonSpawner : Node2D
 		skeleton.GlobalPosition = _doors[chosenDoorIndex].GlobalPosition;
 
 		if (skeleton is Skeleton skel)
+		{
+			skel.DropsWeapon = _totalSpawned == _dropSkeletonIndex;
 			skel.Died += OnSkeletonDied;
+		}
+		_totalSpawned++;
 
 		GetParent().AddChild(skeleton);
 	}
 
-	private void OnSkeletonDied()
+	private void OnSkeletonDied(Vector2 deathPosition, bool dropsWeapon)
 	{
+		if (dropsWeapon)
+		{
+			WeaponDrop drop = WeaponDrop.CreateRandom(deathPosition);
+			_droppedWeaponTexture = drop.WeaponTexture;
+			_droppedWeaponName = drop.WeaponName;
+			GetParent().CallDeferred(Node.MethodName.AddChild, drop);
+		}
+
 		_kills++;
 		UpdateKillsUI();
 
@@ -91,9 +115,24 @@ public partial class SkeletonSpawner : Node2D
 		{
 			SoundEffects.PlayWin(this);
 			Input.MouseMode = Input.MouseModeEnum.Visible;
+			ShowWeaponCard();
 			if (_winPanel != null)
 				_winPanel.Visible = true;
 		}
+	}
+
+	private void ShowWeaponCard()
+	{
+		if (_weaponCard == null || _droppedWeaponTexture == null)
+			return;
+
+		if (_weaponIcon != null)
+			_weaponIcon.Texture = _droppedWeaponTexture;
+
+		if (_weaponNameLabel != null && !string.IsNullOrEmpty(_droppedWeaponName))
+			_weaponNameLabel.Text = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(_droppedWeaponName);
+
+		_weaponCard.Visible = true;
 	}
 
 	private void UpdateKillsUI()
