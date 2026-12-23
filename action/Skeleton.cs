@@ -62,10 +62,13 @@ public partial class Skeleton : CharacterBody2D
 		// Επαναφέρει ομαλά το ύψος του knockup στο 0
 		_knockupOffset = Mathf.Lerp(_knockupOffset, 0.0f, (float)delta * 10.0f);
 
-		// Περπάτημα + ύψος knockup μαζί
+		// Περπάτημα (χωρίς κλίση αριστερά-δεξιά, με ελαφρύ step & squash/stretch) + ύψος knockup
 		_wobbleTime += delta * 9.0;
-		_sprite.Rotation = Mathf.Sin((float)_wobbleTime) * 0.14f;
-		float walkBounce = Mathf.Abs(Mathf.Sin((float)_wobbleTime)) * 3.0f;
+		_sprite.Rotation = 0.0f;
+		float stepWave = Mathf.Abs(Mathf.Sin((float)_wobbleTime));
+		float walkBounce = stepWave * 3.0f;
+		float squash = (stepWave - 0.5f) * 0.04f;
+		_sprite.Scale = new Vector2(0.5f - squash, 0.5f + squash);
 		_sprite.Position = new Vector2(0, -(walkBounce + _knockupOffset));
 	}
 

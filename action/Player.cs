@@ -20,6 +20,11 @@ public partial class Player : CharacterBody2D
 	private Area2D _hurtbox;
 	private ProgressBar _healthBar;
 
+	private Texture2D _idleTexture;
+	private Texture2D _walkTexture;
+	private static readonly Vector2 WalkScale = new(64.0f / 154.0f, 64.0f / 154.0f);
+	private static readonly Vector2 WalkOffset = new(-2.0f, 10.5f);
+
 	private double _walkTime = 0.0;
 	private bool _canTakeDamage = true;
 	private bool _canAttack = true;
@@ -28,6 +33,8 @@ public partial class Player : CharacterBody2D
 	{
 		_currentHealth = MaxHealth;
 		_sprite = GetNode<Sprite2D>("Sprite2D");
+		_idleTexture = _sprite.Texture ?? GD.Load<Texture2D>("res://action/sprite.png");
+		_walkTexture = GD.Load<Texture2D>("res://action/moving.png");
 		_hurtbox = GetNode<Area2D>("Hurtbox");
 		_weaponPivot = GetNode<Node2D>("WeaponPivot");
 		_attackArea = GetNode<Area2D>("WeaponPivot/AttackArea");
@@ -70,17 +77,30 @@ public partial class Player : CharacterBody2D
 			PerformAttack();
 		}
 
-		// Animation περπατήματος
+		// Animation περπατήματος (εναλλαγή sprite χωρίς κλίση αριστερά-δεξιά)
+		_sprite.Rotation = 0.0f;
 		if (direction != Vector2.Zero)
 		{
-			_walkTime += delta * 15.0;
-			_sprite.Rotation = Mathf.Sin((float)_walkTime) * 0.12f;
-			_sprite.Position = new Vector2(0, -Mathf.Abs(Mathf.Sin((float)_walkTime)) * 4.0f);
+			_walkTime += delta;
+			bool useWalkFrame = ((int)(_walkTime / 0.14)) % 2 == 1;
+			if (useWalkFrame && _walkTexture != null)
+			{
+				_sprite.Texture = _walkTexture;
+				_sprite.Scale = WalkScale;
+				_sprite.Position = WalkOffset + new Vector2(0, -2.0f);
+			}
+			else
+			{
+				_sprite.Texture = _idleTexture;
+				_sprite.Scale = Vector2.One;
+				_sprite.Position = Vector2.Zero;
+			}
 		}
 		else
 		{
 			_walkTime = 0.0;
-			_sprite.Rotation = 0.0f;
+			_sprite.Texture = _idleTexture;
+			_sprite.Scale = Vector2.One;
 			_sprite.Position = Vector2.Zero;
 		}
 
