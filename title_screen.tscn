@@ -1,7 +1,7 @@
 [gd_scene load_steps=8 format=3 uid="uid://ci84wigsjka8x"]
 
 [ext_resource type="Theme" uid="uid://narbghuildj4" path="res://user_interface/themes_title/menu_theme.tres" id="1_ak2if"]
-[ext_resource type="PackedScene" uid="uid://bnuniekw8vgdm" path="res://user_interface/buttons_title/play_button.tscn" id="1_v6p8y"]
+[ext_resource type="PackedScene" uid="uid://1cfeikkvtrr5" path="res://user_interface/buttons_title/play_button.tscn" id="1_v6p8y"]
 [ext_resource type="Texture2D" uid="uid://b6vykf3e1joo6" path="res://assets/title_background.png" id="2_hafda"]
 [ext_resource type="Script" uid="uid://diyrdongkjk2a" path="res://user_interface/buttons_title/PlayButton.cs" id="3_05l2w"]
 [ext_resource type="Script" uid="uid://chibh177tk0da" path="res://user_interface/buttons_title/QuitTitle.cs" id="3_ig5kc"]

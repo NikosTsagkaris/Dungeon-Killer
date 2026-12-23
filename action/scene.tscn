@@ -1,9 +1,10 @@
-[gd_scene load_steps=13 format=3 uid="uid://cd83hpihq2w6g"]
+[gd_scene load_steps=14 format=3 uid="uid://cd83hpihq2w6g"]
 
 [ext_resource type="Texture2D" uid="uid://baect3lcbq3ok" path="res://action/map.jpg" id="1_lnj03"]
 [ext_resource type="PackedScene" uid="uid://ekqcpe15qoms" path="res://action/Player.tscn" id="2_j4bb5"]
 [ext_resource type="Script" uid="uid://brx2rkxwynlhu" path="res://action/SkeletonSpawner.cs" id="3_j4bb5"]
 [ext_resource type="PackedScene" uid="uid://yr8k6tit7wcg" path="res://action/Skeleton.tscn" id="4_t2lmc"]
+[ext_resource type="Theme" uid="uid://narbghuildj4" path="res://user_interface/themes_title/menu_theme.tres" id="5_theme"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_nxogm"]
 
@@ -29,31 +30,21 @@ size = Vector2(70, 197)
 bg_color = Color(0.691695, 0.204806, 0.307557, 1)
 
 [node name="Scene" type="Node2D"]
-position = Vector2(-27, 85)
 
-[node name="CanvasLayer" type="CanvasLayer" parent="."]
-layer = -1
-
-[node name="TextureRect" type="TextureRect" parent="CanvasLayer"]
+[node name="MapBackground" type="TextureRect" parent="."]
 z_index = -1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 1.0
-offset_top = -1.0
-offset_right = 1.0
-offset_bottom = -1.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
 texture = ExtResource("1_lnj03")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Player" parent="CanvasLayer/TextureRect" instance=ExtResource("2_j4bb5")]
+[node name="Player" parent="." instance=ExtResource("2_j4bb5")]
 position = Vector2(579, 511)
 
 [node name="Walls" type="StaticBody2D" parent="."]
-position = Vector2(605, 440)
+position = Vector2(578, 525)
 disable_mode = 1
 physics_material_override = SubResource("PhysicsMaterial_nxogm")
 
@@ -118,18 +109,62 @@ grow_horizontal = 2
 theme_override_styles/fill = SubResource("StyleBoxFlat_j4bb5")
 value = 100.0
 
+[node name="KillsLabel" type="Label" parent="UI"]
+offset_left = 24.0
+offset_top = 16.0
+offset_right = 240.0
+offset_bottom = 48.0
+theme_override_font_sizes/font_size = 20
+text = "Skeletons: 0 / 9"
+
+[node name="WinPanel" type="PanelContainer" parent="UI"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -110.0
+offset_right = 160.0
+offset_bottom = 110.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("5_theme")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/WinPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="WinLabel" type="Label" parent="UI/WinPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Victory!"
+horizontal_alignment = 1
+
+[node name="PlayAgainButton" type="Button" parent="UI/WinPanel/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Play Again"
+
+[node name="MainMenuButton" type="Button" parent="UI/WinPanel/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Main Menu"
+
 [node name="SkeletonSpawner" type="Node2D" parent="."]
 script = ExtResource("3_j4bb5")
 SkeletonScene = ExtResource("4_t2lmc")
 
 [node name="Door1" type="Marker2D" parent="SkeletonSpawner"]
-position = Vector2(222, -53)
+position = Vector2(195, 32)
 
 [node name="Door2" type="Marker2D" parent="SkeletonSpawner"]
-position = Vector2(605, -40)
+position = Vector2(578, 45)
 
 [node name="Door3" type="Marker2D" parent="SkeletonSpawner"]
-position = Vector2(967, 52)
+position = Vector2(940, 137)
 
 [node name="Timer" type="Timer" parent="SkeletonSpawner"]
 wait_time = 1.731

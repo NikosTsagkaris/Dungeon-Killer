@@ -8,7 +8,7 @@
 size = Vector2(42, 70.5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nl3bw"]
-size = Vector2(24, 23.5)
+size = Vector2(40, 44)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fslcg"]
 size = Vector2(45, 75)
@@ -36,10 +36,15 @@ texture = ExtResource("3_fslcg")
 
 [node name="WeaponPivot" type="Sprite2D" parent="."]
 
+[node name="SlashVisual" type="Polygon2D" parent="WeaponPivot"]
+visible = false
+color = Color(1, 0.95, 0.8, 0.75)
+polygon = PackedVector2Array(14, -22, 42, -12, 48, 0, 42, 12, 14, 22, 26, 0)
+
 [node name="AttackArea" type="Area2D" parent="WeaponPivot"]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="WeaponPivot/AttackArea"]
-position = Vector2(22, 15)
+position = Vector2(28, 0)
 shape = SubResource("RectangleShape2D_nl3bw")
 
 [node name="Hurtbox" type="Area2D" parent="."]

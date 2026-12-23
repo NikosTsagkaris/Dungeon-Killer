@@ -12,6 +12,10 @@ public partial class SkeletonSpawner : Node2D
 	private List<Marker2D> _doors = new();
 	private List<int> _spawnedPerDoor = new();
 	private Timer _timer;
+	private Label _killsLabel;
+	private Control _winPanel;
+	private int _totalToSpawn;
+	private int _kills;
 
 	public override void _Ready()
 	{
@@ -24,6 +28,18 @@ public partial class SkeletonSpawner : Node2D
 				_spawnedPerDoor.Add(0);
 			}
 		}
+
+		_totalToSpawn = _doors.Count * SkeletonsPerDoor;
+		_killsLabel = GetTree().Root.FindChild("KillsLabel", true, false) as Label;
+		_winPanel = GetTree().Root.FindChild("WinPanel", true, false) as Control;
+
+		if (GetTree().Root.FindChild("PlayAgainButton", true, false) is Button playAgain)
+			playAgain.Pressed += () => GetTree().ReloadCurrentScene();
+
+		if (GetTree().Root.FindChild("MainMenuButton", true, false) is Button mainMenu)
+			mainMenu.Pressed += () => GetTree().ChangeSceneToFile("res://title_screen.tscn");
+
+		UpdateKillsUI();
 
 		_timer = GetNode<Timer>("Timer");
 		_timer.Timeout += OnSpawnTimerTimeout;
@@ -60,6 +76,29 @@ public partial class SkeletonSpawner : Node2D
 		Node2D skeleton = SkeletonScene.Instantiate<Node2D>();
 		skeleton.GlobalPosition = _doors[chosenDoorIndex].GlobalPosition;
 
+		if (skeleton is Skeleton skel)
+			skel.Died += OnSkeletonDied;
+
 		GetParent().AddChild(skeleton);
+	}
+
+	private void OnSkeletonDied()
+	{
+		_kills++;
+		UpdateKillsUI();
+
+		if (_kills >= _totalToSpawn)
+		{
+			SoundEffects.PlayWin(this);
+			Input.MouseMode = Input.MouseModeEnum.Visible;
+			if (_winPanel != null)
+				_winPanel.Visible = true;
+		}
+	}
+
+	private void UpdateKillsUI()
+	{
+		if (_killsLabel != null)
+			_killsLabel.Text = $"Skeletons: {_kills} / {_totalToSpawn}";
 	}
 }

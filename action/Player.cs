@@ -8,20 +8,31 @@ public partial class Player : CharacterBody2D
 	[Export]
 	public int MaxHealth = 100;
 
+	[Export]
+	public float AttackCooldown = 0.22f;
+
 	private int _currentHealth;
 	private Sprite2D _sprite;
 	private Sprite2D _crosshair;
+	private Node2D _weaponPivot;
+	private Area2D _attackArea;
+	private Polygon2D _slashVisual;
 	private Area2D _hurtbox;
 	private ProgressBar _healthBar;
 
 	private double _walkTime = 0.0;
 	private bool _canTakeDamage = true;
+	private bool _canAttack = true;
 
 	public override void _Ready()
 	{
 		_currentHealth = MaxHealth;
 		_sprite = GetNode<Sprite2D>("Sprite2D");
 		_hurtbox = GetNode<Area2D>("Hurtbox");
+		_weaponPivot = GetNode<Node2D>("WeaponPivot");
+		_attackArea = GetNode<Area2D>("WeaponPivot/AttackArea");
+		if (HasNode("WeaponPivot/SlashVisual"))
+			_slashVisual = GetNode<Polygon2D>("WeaponPivot/SlashVisual");
 
 		// Αν έχεις βάλει το Crosshair node
 		if (HasNode("Crosshair"))
@@ -52,6 +63,12 @@ public partial class Player : CharacterBody2D
 			_crosshair.GlobalPosition = mousePos;
 
 		_sprite.FlipH = mousePos.X < GlobalPosition.X;
+		_weaponPivot.Rotation = (mousePos - GlobalPosition).Angle();
+
+		if (_canAttack && Input.IsActionJustPressed("attack"))
+		{
+			PerformAttack();
+		}
 
 		// Animation περπατήματος
 		if (direction != Vector2.Zero)
@@ -74,17 +91,49 @@ public partial class Player : CharacterBody2D
 			{
 				if (body.IsInGroup("enemies"))
 				{
-					TakeDamage(5); // Κόβει 20 HP (5 χτυπήματα μέχρι το 0)
+					TakeDamage(20); // Κόβει 20 HP (5 χτυπήματα μέχρι το 0)
 					break;
 				}
 			}
 		}
 	}
 
+	public override void _ExitTree()
+	{
+		Input.MouseMode = Input.MouseModeEnum.Visible;
+	}
+
+	private async void PerformAttack()
+	{
+		_canAttack = false;
+		SoundEffects.PlaySwing(this);
+
+		if (_slashVisual != null)
+			_slashVisual.Visible = true;
+
+		foreach (Node2D body in _attackArea.GetOverlappingBodies())
+		{
+			if (body is Skeleton skeleton)
+			{
+				skeleton.TakeHit();
+			}
+		}
+
+		await ToSignal(GetTree().CreateTimer(0.1), SceneTreeTimer.SignalName.Timeout);
+		if (IsInstanceValid(this) && _slashVisual != null)
+			_slashVisual.Visible = false;
+
+		double remainingCooldown = Mathf.Max(0.01, AttackCooldown - 0.1);
+		await ToSignal(GetTree().CreateTimer(remainingCooldown), SceneTreeTimer.SignalName.Timeout);
+		if (IsInstanceValid(this))
+			_canAttack = true;
+	}
+
 	private async void TakeDamage(int amount)
 	{
 		_canTakeDamage = false;
 		_currentHealth = Mathf.Max(0, _currentHealth - amount);
+		SoundEffects.PlayHurt(this);
 
 		if (_healthBar != null)
 			_healthBar.Value = _currentHealth;
