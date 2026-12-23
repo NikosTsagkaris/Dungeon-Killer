@@ -16,6 +16,7 @@ public partial class Player : CharacterBody2D
 
 	private int _currentHealth;
 	private int _armor = 0;
+	private float _speedMultiplier = 1.0f;
 	private Sprite2D _sprite;
 	private Sprite2D _crosshair;
 	private Node2D _weaponPivot;
@@ -100,7 +101,7 @@ public partial class Player : CharacterBody2D
 		if (direction != Vector2.Zero)
 			_lastMoveDirection = direction.Normalized();
 
-		Velocity = _isDashing ? _dashVelocity : direction * Speed;
+		Velocity = _isDashing ? _dashVelocity : direction * (Speed * _speedMultiplier);
 		MoveAndSlide();
 
 		// Κίνηση Crosshair & στροφή προς το ποντίκι
@@ -168,6 +169,11 @@ public partial class Player : CharacterBody2D
 	public void SetArmor(int armor)
 	{
 		_armor = Mathf.Max(0, armor);
+	}
+
+	public void SetSpeedBonusPercent(int percent)
+	{
+		_speedMultiplier = 1.0f + Mathf.Max(0, percent) / 100.0f;
 	}
 
 	public void Heal(int amount)

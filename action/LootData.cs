@@ -16,6 +16,8 @@ public enum RewardKind
 	Weapon,
 	Helmet,
 	Armor,
+	Boots,
+	Gloves,
 	ExtraHealth
 }
 
@@ -24,7 +26,9 @@ public enum EquipmentSlot
 	None,
 	Weapon,
 	Helmet,
-	Armor
+	Armor,
+	Boots,
+	Gloves
 }
 
 public enum MagicalPower
@@ -81,6 +85,8 @@ public sealed class LootItem
 				: $"Rarity: {Rarity}\n+{BonusValue} Power | Magic: {Power}",
 			RewardKind.Helmet => $"Rarity: {Rarity}\n+{BonusValue} Armor (Head)",
 			RewardKind.Armor => $"Rarity: {Rarity}\n+{BonusValue} Armor (Body)",
+			RewardKind.Boots => $"Rarity: {Rarity}\n+{BonusValue}% Move Speed (Feet)",
+			RewardKind.Gloves => $"Rarity: {Rarity}\n+{BonusValue} Armor (Hands)",
 			RewardKind.ExtraHealth => $"Rarity: {Rarity}\n+{BonusValue} Max HP & Heal",
 			_ => Rarity.ToString()
 		};
@@ -144,7 +150,7 @@ public sealed class LootItem
 					Rarity = rarity,
 					Power = MagicalPower.None,
 					BonusValue = mult * 2,
-					Texture = CreateBadgeTexture(new Color(0.55f, 0.58f, 0.65f, 1.0f))
+					Texture = GD.Load<Texture2D>("res://assets/armor/helmet.png")
 				};
 			case RewardKind.Armor:
 				return new LootItem
@@ -155,7 +161,29 @@ public sealed class LootItem
 					Rarity = rarity,
 					Power = MagicalPower.None,
 					BonusValue = mult * 3,
-					Texture = CreateBadgeTexture(new Color(0.42f, 0.34f, 0.28f, 1.0f))
+					Texture = GD.Load<Texture2D>("res://assets/armor/armor.png")
+				};
+			case RewardKind.Boots:
+				return new LootItem
+				{
+					Name = $"{rarity} Dungeon Boots",
+					Kind = RewardKind.Boots,
+					Slot = EquipmentSlot.Boots,
+					Rarity = rarity,
+					Power = MagicalPower.None,
+					BonusValue = mult * 8,
+					Texture = GD.Load<Texture2D>("res://assets/armor/boots.png")
+				};
+			case RewardKind.Gloves:
+				return new LootItem
+				{
+					Name = $"{rarity} Iron Gauntlets",
+					Kind = RewardKind.Gloves,
+					Slot = EquipmentSlot.Gloves,
+					Rarity = rarity,
+					Power = MagicalPower.None,
+					BonusValue = mult * 2,
+					Texture = GD.Load<Texture2D>("res://assets/armor/gloves.png")
 				};
 			default:
 				return new LootItem

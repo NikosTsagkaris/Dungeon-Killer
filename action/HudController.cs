@@ -8,6 +8,8 @@ public partial class HudController : CanvasLayer
 	private LootItem _equippedWeapon;
 	private LootItem _equippedHelmet;
 	private LootItem _equippedArmor;
+	private LootItem _equippedBoots;
+	private LootItem _equippedGloves;
 
 	private Button _slotQ;
 	private Button _slotR;
@@ -140,10 +142,13 @@ public partial class HudController : CanvasLayer
 		foreach (Node child in _chestCardsHBox.GetChildren())
 			child.QueueFree();
 
+		RewardKind[] armorKinds = { RewardKind.Helmet, RewardKind.Armor, RewardKind.Boots, RewardKind.Gloves };
+		RewardKind slot2Kind = armorKinds[GD.RandRange(0, armorKinds.Length - 1)];
+
 		var choices = new[]
 		{
 			LootItem.CreateRandomReward(RewardKind.Weapon),
-			LootItem.CreateRandomReward(GD.RandRange(0, 1) == 0 ? RewardKind.Helmet : RewardKind.Armor),
+			LootItem.CreateRandomReward(slot2Kind),
 			LootItem.CreateRandomReward(GD.RandRange(0, 1) == 0 ? RewardKind.ExtraHealth : RewardKind.Weapon)
 		};
 
@@ -244,6 +249,8 @@ public partial class HudController : CanvasLayer
 				EquipmentSlot.Weapon => _equippedWeapon == null,
 				EquipmentSlot.Helmet => _equippedHelmet == null,
 				EquipmentSlot.Armor => _equippedArmor == null,
+				EquipmentSlot.Boots => _equippedBoots == null,
+				EquipmentSlot.Gloves => _equippedGloves == null,
 				_ => false
 			};
 
@@ -394,14 +401,28 @@ public partial class HudController : CanvasLayer
 				if (_equippedHelmet != null)
 					_items.Add(_equippedHelmet);
 				_equippedHelmet = item;
-				ApplyPlayerArmor();
+				ApplyPlayerGearStats();
 				break;
 
 			case EquipmentSlot.Armor:
 				if (_equippedArmor != null)
 					_items.Add(_equippedArmor);
 				_equippedArmor = item;
-				ApplyPlayerArmor();
+				ApplyPlayerGearStats();
+				break;
+
+			case EquipmentSlot.Boots:
+				if (_equippedBoots != null)
+					_items.Add(_equippedBoots);
+				_equippedBoots = item;
+				ApplyPlayerGearStats();
+				break;
+
+			case EquipmentSlot.Gloves:
+				if (_equippedGloves != null)
+					_items.Add(_equippedGloves);
+				_equippedGloves = item;
+				ApplyPlayerGearStats();
 				break;
 		}
 
@@ -422,10 +443,12 @@ public partial class HudController : CanvasLayer
 		RefreshCharacterUI();
 	}
 
-	private void ApplyPlayerArmor()
+	private void ApplyPlayerGearStats()
 	{
-		int totalArmor = (_equippedHelmet?.BonusValue ?? 0) + (_equippedArmor?.BonusValue ?? 0);
+		int totalArmor = (_equippedHelmet?.BonusValue ?? 0) + (_equippedArmor?.BonusValue ?? 0) + (_equippedGloves?.BonusValue ?? 0);
+		int speedBonusPercent = _equippedBoots?.BonusValue ?? 0;
 		_player?.SetArmor(totalArmor);
+		_player?.SetSpeedBonusPercent(speedBonusPercent);
 	}
 
 	private void UpdateCursorState()
@@ -515,6 +538,8 @@ public partial class HudController : CanvasLayer
 			EquipmentSlot.Weapon => _equippedWeapon,
 			EquipmentSlot.Helmet => _equippedHelmet,
 			EquipmentSlot.Armor => _equippedArmor,
+			EquipmentSlot.Boots => _equippedBoots,
+			EquipmentSlot.Gloves => _equippedGloves,
 			_ => null
 		};
 
@@ -548,7 +573,9 @@ public partial class HudController : CanvasLayer
 		string weaponTxt = _equippedWeapon != null ? _equippedWeapon.Name : "None";
 		string helmTxt = _equippedHelmet != null ? _equippedHelmet.Name : "None";
 		string armorTxt = _equippedArmor != null ? _equippedArmor.Name : "None";
-		_equippedWeaponLabel.Text = $"Weapon: {weaponTxt}\nHelmet: {helmTxt}\nArmor: {armorTxt}";
+		string bootsTxt = _equippedBoots != null ? _equippedBoots.Name : "None";
+		string glovesTxt = _equippedGloves != null ? _equippedGloves.Name : "None";
+		_equippedWeaponLabel.Text = $"Weapon: {weaponTxt}\nHelmet: {helmTxt}\nArmor: {armorTxt}\nBoots: {bootsTxt}\nGloves: {glovesTxt}";
 
 		if (_equippedWeapon != null)
 		{
